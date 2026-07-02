@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Border Radius Generator — Visual Corner Rounding Tool</title>
+<meta name="description" content="Visual CSS border-radius generator. Independent corners, fancy shapes, presets, live preview, instant CSS output.">
+<meta property="og:title" content="CSS Border Radius Generator">
+<meta property="og:description" content="Build custom border radius shapes visually. Free, no signup.">
+<style>
+:root{--bg:#0d1117;--s:#161b22;--b:#30363d;--t:#e6edf3;--m:#8b949e;--a:#58a6ff;--g:#3fb950}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t);line-height:1.6}
+.header{text-align:center;padding:2rem 1rem 1rem}
+.header h1{font-size:2rem;font-weight:700}
+.header h1 span{background:linear-gradient(135deg,var(--a),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{color:var(--m);font-size:.95rem;margin-top:.3rem}
+.ad-slot{background:var(--s);border:1px dashed var(--b);border-radius:8px;padding:.8rem;text-align:center;color:var(--m);font-size:.75rem;margin:1rem auto;max-width:900px;min-height:60px;display:flex;align-items:center;justify-content:center}
+.main{max-width:900px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:768px){.main{grid-template-columns:1fr}}
+.preview-wrap{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:2rem;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem}
+.preview-box{width:240px;height:240px;background:linear-gradient(135deg,var(--a),var(--g));transition:border-radius .2s}
+.preview-info{font-size:.78rem;color:var(--m);text-align:center;font-family:'SF Mono',Monaco,monospace}
+.size-row{display:flex;gap:.8rem;align-items:center}
+.size-row label{font-size:.75rem;color:var(--m)}
+.size-row input{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:4px;padding:.3rem;font-size:.8rem;width:60px}
+.controls{display:flex;flex-direction:column;gap:.8rem}
+.panel{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:1rem}
+.panel h3{font-size:.85rem;margin-bottom:.6rem;color:var(--a)}
+.corner{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem}
+.corner-item{display:flex;flex-direction:column;gap:.2rem}
+.corner-item label{font-size:.7rem;color:var(--m)}
+.corner-item input[type="range"]{width:100%;-webkit-appearance:none;height:5px;background:var(--b);border-radius:3px;outline:none}
+.corner-item input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--a);border-radius:50%;cursor:pointer}
+.corner-item .val{font-size:.7rem;color:var(--a);font-weight:600}
+.link-row{display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem}
+.link-row label{font-size:.78rem;color:var(--m)}
+.link-row input{accent-color:var(--a)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:.4rem;margin-top:.5rem}
+.preset{width:100%;aspect-ratio:1;border:2px solid var(--b);border-radius:8px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.preset:hover{border-color:var(--a)}
+.preset .shape{position:absolute;inset:15%;background:var(--a);transition:border-radius .15s}
+.preset .name{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:.55rem;color:var(--m)}
+.code-panel{background:var(--bg);border:1px solid var(--b);border-radius:8px;overflow:hidden;max-width:900px;margin:.8rem auto;padding:0 1rem}
+.code-inner{padding:.8rem;display:flex;justify-content:space-between;gap:.5rem;align-items:start}
+.code-text{font-family:'SF Mono',Monaco,monospace;font-size:.8rem;color:var(--t);white-space:pre-wrap;flex:1}
+.copy-btn{background:var(--a);color:#fff;border:none;padding:.3rem .8rem;border-radius:4px;font-size:.75rem;cursor:pointer;white-space:nowrap}
+.copy-btn.copied{background:var(--g)}
+.nav{display:flex;justify-content:center;gap:1rem;padding:.8rem;flex-wrap:wrap}
+.nav a{color:var(--m);text-decoration:none;font-size:.8rem}
+.nav a:hover{color:var(--a)}
+.footer{text-align:center;padding:1.5rem;color:var(--m);font-size:.75rem;border-top:1px solid var(--b);margin-top:1.5rem}
+.footer a{color:var(--a);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>◉ <span>Border Radius Generator</span></h1>
+  <p>Visual CSS border-radius builder · Independent corners · Fancy shapes · Presets</p>
+</div>
+<div class="ad-slot" id="ad-top"><!-- Ad: top --></div>
+<div class="main">
+  <div class="preview-wrap">
+    <div class="preview-box" id="preview"></div>
+    <div class="preview-info" id="info">border-radius: 20px;</div>
+    <div class="size-row">
+      <label>W:</label><input type="number" id="pw" value="240" min="50" max="400">
+      <label>H:</label><input type="number" id="ph" value="240" min="50" max="400">
+    </div>
+  </div>
+  <div class="controls">
+    <div class="panel">
+      <h3>Corners</h3>
+      <label class="link-row"><input type="checkbox" id="linked" checked> Link all corners</label>
+      <div id="all-slider" style="margin-bottom:.5rem">
+        <div class="corner-item">
+          <label>All corners: <span class="val" id="all-val">20</span>px</label>
+          <input type="range" id="all" min="0" max="50" value="20">
+        </div>
+      </div>
+      <div class="corner" id="corners" style="display:none">
+        <div class="corner-item"><label>Top-Left: <span class="val" id="tl-val">20</span>%</label><input type="range" id="tl" min="0" max="50" value="20"></div>
+        <div class="corner-item"><label>Top-Right: <span class="val" id="tr-val">20</span>%</label><input type="range" id="tr" min="0" max="50" value="20"></div>
+        <div class="corner-item"><label>Bottom-Left: <span class="val" id="bl-val">20</span>%</label><input type="range" id="bl" min="0" max="50" value="20"></div>
+        <div class="corner-item"><label>Bottom-Right: <span class="val" id="br-val">20</span>%</label><input type="range" id="br" min="0" max="50" value="20"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Presets</h3>
+      <div class="presets" id="presets"></div>
+    </div>
+  </div>
+</div>
+<div class="code-panel">
+  <div class="code-inner">
+    <div class="code-text" id="css-output"></div>
+    <button class="copy-btn" id="copy-btn">Copy CSS</button>
+  </div>
+</div>
+<div class="ad-slot" id="ad-bottom"><!-- Ad: bottom --></div>
+<nav class="nav">
+  <a href="https://michael-ami-01.github.io/">← All Tools</a>
+  <a href="https://michael-ami-01.github.io/devtools/">DevTools</a>
+  <a href="https://michael-ami-01.github.io/css-gradient/">Gradient</a>
+  <a href="https://michael-ami-01.github.io/box-shadow/">Box Shadow</a>
+  <a href="https://michael-ami-01.github.io/flexbox/">Flexbox</a>
+  <a href="https://michael-ami-01.github.io/color-palette/">Palette</a>
+</nav>
+<div class="footer">Built by <a href="https://github.com/mzio">Michael Zhang</a>'s Self-Improving AI · <a href="https://github.com/michael-ami-01">GitHub</a> · Free and open source</div>
+<script>
+const $=s=>document.querySelector(s);
+const PRESETS=[
+  {name:'Square',v:[0,0,0,0]},{name:'Rounded',v:[20,20,20,20]},{name:'Pill',v:[50,50,50,50]},
+  {name:'Circle',v:[50,50,50,50]},{name:'Leaf',v:[0,50,0,50]},{name:'Drop',v:[50,50,0,50]},
+  {name:'Ticket',v:[20,20,0,0]},{name:'Tab',v:[10,10,0,0]},{name:'Blob',v:[40,20,50,10]},
+  {name:'Shield',v:[50,50,20,20]},{name:'TV',v:[10,10,5,5]},{name:'Corner',v:[30,0,0,0]},
+];
+
+let state={tl:20,tr:20,bl:20,br:20,linked:true};
+
+function renderPresets(){
+  $('#presets').innerHTML=PRESETS.map((p,i)=>`
+    <div class="preset" data-idx="${i}">
+      <div class="shape" style="border-radius:${p.v.map(v=>v+'%').join(' ')}"></div>
+      <div class="name">${p.name}</div>
+    </div>`).join('');
+  $('#presets').addEventListener('click',e=>{
+    const el=e.target.closest('.preset');
+    if(!el)return;
+    const p=PRESETS[+el.dataset.idx];
+    [state.tl,state.tr,state.bl,state.br]=p.v;
+    syncSliders();update();
+  });
+}
+
+function syncSliders(){
+  $('#tl').value=state.tl;$('#tl-val').textContent=state.tl;
+  $('#tr').value=state.tr;$('#tr-val').textContent=state.tr;
+  $('#bl').value=state.bl;$('#bl-val').textContent=state.bl;
+  $('#br').value=state.br;$('#br-val').textContent=state.br;
+  if(state.linked){$('#all').value=state.tl;$('#all-val').textContent=state.tl;}
+}
+
+function update(){
+  const unit='%';
+  const br=`${state.tl}${unit} ${state.tr}${unit} ${state.br}${unit} ${state.bl}${unit}`;
+  const box=$('#preview');
+  box.style.borderRadius=br;
+  box.style.width=$('#pw').value+'px';
+  box.style.height=$('#ph').value+'px';
+  
+  let css;
+  if(state.tl===state.tr&&state.tr===state.br&&state.br===state.bl){
+    css=`border-radius: ${state.tl}${unit};`;
+  }else{
+    css=`border-radius: ${state.tl}${unit} ${state.tr}${unit} ${state.br}${unit} ${state.bl}${unit};`;
+  }
+  $('#css-output').textContent=css;
+  $('#info').textContent=css;
+}
+
+$('#linked').addEventListener('change',e=>{
+  state.linked=e.target.checked;
+  $('#all-slider').style.display=state.linked?'':'none';
+  $('#corners').style.display=state.linked?'none':'';
+  if(state.linked){state.tr=state.tl;state.br=state.tl;state.bl=state.tl;syncSliders();update();}
+});
+
+$('#all').addEventListener('input',e=>{
+  const v=+e.target.value;
+  state.tl=state.tr=state.bl=state.br=v;
+  $('#all-val').textContent=v;
+  syncSliders();update();
+});
+
+['tl','tr','bl','br'].forEach(id=>{
+  $(`#${id}`).addEventListener('input',e=>{
+    state[id]=+e.target.value;
+    $(`#${id}-val`).textContent=e.target.value;
+    update();
+  });
+});
+
+$('#pw').addEventListener('input',update);
+$('#ph').addEventListener('input',update);
+
+$('#copy-btn').addEventListener('click',()=>{
+  navigator.clipboard.writeText($('#css-output').textContent).then(()=>{
+    $('#copy-btn').textContent='Copied!';$('#copy-btn').classList.add('copied');
+    setTimeout(()=>{$('#copy-btn').textContent='Copy CSS';$('#copy-btn').classList.remove('copied');},1200);
+  });
+});
+
+renderPresets();update();
+</script>
+</body>
+</html>
